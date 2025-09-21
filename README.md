@@ -33,3 +33,7 @@ The script runs through the following steps:
 - The script is tailored to a specific invoice table layout  
 - Google Docs doesn’t allow scripts to run automatically on cell changes  
 - To work around this, the script adds a **custom toolbar button** on document open so you can trigger the calculation manually
+
+<img width="1687" height="892" alt="Screenshot 2025-09-21 111848" src="https://github.com/user-attachments/assets/bf480b63-0f92-47bb-ba30-3628749d03ab" />
+
+<img width="1470" height="890" alt="Screenshot 2025-09-21 111929" src="https://github.com/user-attachments/assets/83f5d3c4-a2df-42a2-a737-88300f9f2acc" />

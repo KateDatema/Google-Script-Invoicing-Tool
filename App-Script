@@ -1,0 +1,66 @@
+function onOpen() {
+  DocumentApp.getUi()
+    .createMenu('Custom Tools')
+    .addItem('Recalculate Total', 'sumSecondColumn')
+    .addToUi();
+}
+
+function sumSecondColumn() {
+  var doc = DocumentApp.getActiveDocument();
+  var body = doc.getBody();
+  var tables = body.getTables();
+
+  if (tables.length === 0) {
+    throw new Error("No tables found in this document.");
+  }
+
+  // Work with the first table
+  var table = tables[0];
+  var numRows = table.getNumRows();
+  var total = 0;
+
+  // Step 1: Sum all values in column 2 except the last 3 rows
+  for (var i = 1; i < numRows - 3; i++) {
+    var cell = table.getCell(i, 3); // col 2 = index 1
+    var value = cell.getText().trim();
+
+    if (typeof value === "string" && /^\$\d{1,3}(,\d{3})*(\.\d{1,2})?$/.test(value)) {
+      // Remove $ and commas, then parse the number
+      total += parseFloat(value.replace(/[$,]/g, ""));
+    } else {
+      console.log("not a valid dollar amount: " + value);
+    }
+
+  }
+
+  // Step 2: Write the total into 3rd from bottom row, col 2
+  var thirdFromBottom = numRows - 3;
+  var cell = table.getCell(thirdFromBottom, 3);
+  var formatted = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  cell.setText("$" + formatted);
+  cell.setFontFamily('Courier New').setFontSize(14);
+
+  // Step 3: Subtract value in 2nd from bottom row, col 2
+  var secondFromBottom = numRows - 2;
+  var secondFromBottomValue = table.getCell(secondFromBottom, 3).getText().trim();
+  var adjustedTotal = total;
+
+  if (secondFromBottomValue !== "") {
+    // remove $ and commas
+    var cleaned = secondFromBottomValue.replace(/[$,]/g, "");
+    if (!isNaN(cleaned)) {
+      adjustedTotal -= parseFloat(cleaned);
+    } else {
+      Logger.log("Invalid subtraction value: " + secondFromBottomValue);
+    }
+  }
+
+  // Step 4: Write adjusted total in last row, col 2
+  var lastRow = numRows - 1;
+  var cell = table.getCell(lastRow, 3);
+  var formatted = adjustedTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  cell.setText("$" + formatted);
+  cell.setFontFamily('Courier New').setFontSize(14);
+}
